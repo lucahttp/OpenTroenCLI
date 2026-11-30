@@ -39,7 +39,7 @@ version = "0.1.0"
 edition = "2021"
 description = "Native Rust desktop GUI for psadiag (Citroën/Peugeot diagnostics)"
 repository = "https://github.com/yourorg/psadiag"
-license = "MIT OR Apache-2.0"
+license = "AGPL-3.0-or-later"
 
 [dependencies]
 # Workspace crates (in-process integration)

@@ -3,8 +3,8 @@ name = "psadiag-cli"
 version = "0.1.0"
 edition = "2024"
 description = "PSA/Lexia3/Diagbox native Rust diagnostic CLI"
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/example/psadiag"
+license = { workspace = true }
+repository = "https://github.com/lucahttp/OpenTroenCLI"
 
 [lib]
 path = "src/lib.rs"

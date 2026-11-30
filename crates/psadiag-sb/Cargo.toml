@@ -4,7 +4,7 @@ version = { workspace = true }
 edition = { workspace = true }
 license = { workspace = true }
 description = "PSA Service Box (TIS/EPC/Wiring) catalogue engine: data model, importer, indexed store, search, VIN anchoring"
-repository = "https://github.com/CITROEN/psadiag"
+repository = "https://github.com/lucahttp/OpenTroenCLI"
 categories = ["embedded", "hardware-support", "parser-implementations"]
 keywords = ["psa", "diagnostic", "lexia3", "diagbox", "service-box", "epc", "tis", "wiring", "catalogue", "vin"]
 

@@ -4,7 +4,7 @@ version = { workspace = true }
 edition = { workspace = true }
 license = { workspace = true }
 description = "Fluent-compatible i18n catalog loader for psadiag (en/es/fr)"
-repository = "https://github.com/example/psadiag"
+repository = "https://github.com/lucahttp/OpenTroenCLI"
 categories = ["localization", "i18n"]
 keywords = ["fluent", "i18n", "localization", "psa", "diagnostic"]
 

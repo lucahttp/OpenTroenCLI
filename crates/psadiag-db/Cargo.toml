@@ -4,7 +4,7 @@ version = { workspace = true }
 edition = { workspace = true }
 license = { workspace = true }
 description = "PSA diagnostic asset loader, 53 ECU JSON profiles, zone encoder/decoder, CSV/JSON I/O, built-in catalogs"
-repository = "https://github.com/CITROEN/psadiag"
+repository = "https://github.com/lucahttp/OpenTroenCLI"
 categories = ["embedded", "hardware-support", "parser-implementations"]
 keywords = ["psa", "diagnostic", "lexia3", "diagbox", "ecu", "zone", "dtc"]
 
