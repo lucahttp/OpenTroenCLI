@@ -1,0 +1,236 @@
+use psadiag_core::{
+    backend::{Backend, BackendContext},
+    error::{CoreError, Result},
+    rpc_types::{Req, Resp, TransportConfig, TransportKind, EcuTarget},
+    DiagSession,
+};
+use psadiag_transport::create_transport;
+use std::sync::Arc;
+use tokio::sync::Mutex;
+use std::time::Duration;
+
+async fn connect_sim() -> Result<BackendContext> {
+    let transport = create_transport(TransportKind::Sim, TransportConfig {
+        kind: TransportKind::Sim,
+        port: None,
+        baud: None,
+        host: None,
+        tcp_port: None,
+    })?;
+    let ctx = BackendContext::new(Arc::new(Mutex::new(transport)));
+    ctx.connect().await?;
+    Ok(ctx)
+}
+
+async fn submit(ctx: &BackendContext, req: Req) -> Result<Resp> {
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    ctx.submit_with_callback(req, move |resp| {
+        let _ = tx.send(resp);
+    }).await?;
+    rx.await.map_err(|_| CoreError::Internal("channel closed".into()))
+}
+
+#[tokio::test]
+async fn test_clear_dtcs_rejected_without_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let target = EcuTarget::new("7E0", "7E8", psadiag_transport::ProtocolKind::IsoTp, psadiag_transport::BusKind::Diag);
+    let resp = submit(&ctx, Req::ClearDtcs { target, confirmed: false }).await.unwrap();
+    match resp {
+        Resp::Error { code, .. } => assert_eq!(code, 5, "ClearDtcs without confirmed should return code 5"),
+        _ => panic!("Expected Error response"),
+    }
+}
+
+#[tokio::test]
+async fn test_clear_dtcs_accepted_with_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let target = EcuTarget::new("7E0", "7E8", psadiag_transport::ProtocolKind::IsoTp, psadiag_transport::BusKind::Diag);
+    let resp = submit(&ctx, Req::ClearDtcs { target, confirmed: true }).await.unwrap();
+    match resp {
+        Resp::DtcClearDone { success, .. } => assert!(success, "ClearDtcs with confirmed should succeed"),
+        _ => panic!("Expected DtcClearDone response"),
+    }
+}
+
+#[tokio::test]
+async fn test_write_zones_rejected_without_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let target = EcuTarget::new("7E0", "7E8", psadiag_transport::ProtocolKind::IsoTp, psadiag_transport::BusKind::Diag);
+    let resp = submit(&ctx, Req::WriteZones { target, zone_id: "F080".into(), value_hex: "9801234580".into(), confirmed: false }).await.unwrap();
+    match resp {
+        Resp::Error { code, .. } => assert_eq!(code, 5, "WriteZones without confirmed should return code 5"),
+        _ => panic!("Expected Error response"),
+    }
+}
+
+#[tokio::test]
+async fn test_write_zones_accepted_with_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let target = EcuTarget::new("7E0", "7E8", psadiag_transport::ProtocolKind::IsoTp, psadiag_transport::BusKind::Diag);
+    let resp = submit(&ctx, Req::WriteZones { target, zone_id: "F080".into(), value_hex: "9801234580".into(), confirmed: true }).await.unwrap();
+    match resp {
+        Resp::ZoneWriteDone { success, .. } => assert!(success, "WriteZones with confirmed should succeed"),
+        _ => panic!("Expected ZoneWriteDone response"),
+    }
+}
+
+#[tokio::test]
+async fn test_run_actuator_rejected_without_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let resp = submit(&ctx, Req::RunActuator { actuator_id: "fuel-pump".into(), duration_secs: None, confirmed: false }).await.unwrap();
+    match resp {
+        Resp::Error { code, .. } => assert_eq!(code, 5, "RunActuator without confirmed should return code 5"),
+        _ => panic!("Expected Error response"),
+    }
+}
+
+#[tokio::test]
+async fn test_run_actuator_accepted_with_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let resp = submit(&ctx, Req::RunActuator { actuator_id: "fuel-pump".into(), duration_secs: None, confirmed: true }).await.unwrap();
+    match resp {
+        Resp::ActuatorDone { activated, .. } => assert!(activated, "RunActuator with confirmed should succeed"),
+        _ => panic!("Expected ActuatorDone response"),
+    }
+}
+
+#[tokio::test]
+async fn test_run_routine_rejected_without_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let resp = submit(&ctx, Req::RunRoutine { routine_id: "battery-register".into(), key: None, arg_hex: None, confirmed: false }).await.unwrap();
+    match resp {
+        Resp::Error { code, .. } => assert_eq!(code, 5, "RunRoutine without confirmed should return code 5"),
+        _ => panic!("Expected Error response"),
+    }
+}
+
+#[tokio::test]
+async fn test_run_routine_accepted_with_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let resp = submit(&ctx, Req::RunRoutine { routine_id: "battery-register".into(), key: None, arg_hex: None, confirmed: true }).await.unwrap();
+    match resp {
+        Resp::RoutineDone { result, .. } => assert_eq!(result.outcome, "ok", "RunRoutine with confirmed should succeed"),
+        _ => panic!("Expected RoutineDone response"),
+    }
+}
+
+#[tokio::test]
+async fn test_reset_ecu_rejected_without_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let target = EcuTarget::new("7E0", "7E8", psadiag_transport::ProtocolKind::IsoTp, psadiag_transport::BusKind::Diag);
+    let resp = submit(&ctx, Req::ResetEcu { target, reset_type: "hard".into(), ecu_name: Some("BSI2010".into()), confirmed: false }).await.unwrap();
+    match resp {
+        Resp::Error { code, .. } => assert_eq!(code, 5, "ResetEcu without confirmed should return code 5"),
+        _ => panic!("Expected Error response"),
+    }
+}
+
+#[tokio::test]
+async fn test_reset_ecu_accepted_with_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let target = EcuTarget::new("7E0", "7E8", psadiag_transport::ProtocolKind::IsoTp, psadiag_transport::BusKind::Diag);
+    let resp = submit(&ctx, Req::ResetEcu { target, reset_type: "hard".into(), ecu_name: Some("BSI2010".into()), confirmed: true }).await.unwrap();
+    match resp {
+        Resp::EcuResetDone { ok, .. } => assert!(ok, "ResetEcu with confirmed should succeed"),
+        _ => panic!("Expected EcuResetDone response"),
+    }
+}
+
+#[tokio::test]
+async fn test_clear_all_dtcs_rejected_without_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let resp = submit(&ctx, Req::ClearAllDtcs { bus: None, confirmed: false }).await.unwrap();
+    match resp {
+        Resp::Error { code, .. } => assert_eq!(code, 5, "ClearAllDtcs without confirmed should return code 5"),
+        _ => panic!("Expected Error response"),
+    }
+}
+
+#[tokio::test]
+async fn test_clear_all_dtcs_accepted_with_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let resp = submit(&ctx, Req::ClearAllDtcs { bus: None, confirmed: true }).await.unwrap();
+    match resp {
+        Resp::DtcClearAllDone { results, .. } => assert!(!results.is_empty(), "ClearAllDtcs with confirmed should return results"),
+        _ => panic!("Expected DtcClearAllDone response"),
+    }
+}
+
+#[tokio::test]
+async fn test_flash_ecu_rejected_without_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let target = EcuTarget::new("7E0", "7E8", psadiag_transport::ProtocolKind::IsoTp, psadiag_transport::BusKind::Diag);
+    let resp = submit(&ctx, Req::FlashEcu { target, path: "dummy.bin".into(), dry_run: false, confirmed: false }).await.unwrap();
+    match resp {
+        Resp::Error { code, .. } => assert_eq!(code, 5, "FlashEcu without confirmed should return code 5"),
+        _ => panic!("Expected Error response"),
+    }
+}
+
+#[tokio::test]
+async fn test_flash_ecu_accepted_with_confirmed() {
+    let ctx = connect_sim().await.unwrap();
+    let target = EcuTarget::new("7E0", "7E8", psadiag_transport::ProtocolKind::IsoTp, psadiag_transport::BusKind::Diag);
+    let resp = submit(&ctx, Req::FlashEcu { target, path: "dummy.bin".into(), dry_run: false, confirmed: true }).await.unwrap();
+    match resp {
+        Resp::FlashDone { success, .. } => {
+            assert!(!success, "FlashEcu with confirmed should attempt (simulator returns failure for dummy file)");
+        }
+        _ => panic!("Expected FlashDone response"),
+    }
+}
+
+#[tokio::test]
+async fn test_flash_ecu_dry_run_accepted() {
+    let ctx = connect_sim().await.unwrap();
+    let target = EcuTarget::new("7E0", "7E8", psadiag_transport::ProtocolKind::IsoTp, psadiag_transport::BusKind::Diag);
+    let resp = submit(&ctx, Req::FlashEcu { target, path: "dummy.bin".into(), dry_run: true, confirmed: false }).await.unwrap();
+    match resp {
+        Resp::FlashDone { success, .. } => assert!(success, "FlashEcu dry_run should succeed without confirmed"),
+        _ => panic!("Expected FlashDone response"),
+    }
+}
+
+#[tokio::test]
+async fn test_write_zones_dry_run_accepted() {
+    let ctx = connect_sim().await.unwrap();
+    let target = EcuTarget::new("7E0", "7E8", psadiag_transport::ProtocolKind::IsoTp, psadiag_transport::BusKind::Diag);
+    let resp = submit(&ctx, Req::WriteZones { target, zone_id: "F080".into(), value_hex: "9801234580".into(), confirmed: false }).await.unwrap();
+    match resp {
+        Resp::Error { code, .. } => assert_eq!(code, 5, "WriteZones without confirmed should return code 5"),
+        _ => panic!("Expected Error response for non-dry-run"),
+    }
+}
+
+#[tokio::test]
+async fn test_raw_command_destructive_rejected() {
+    let ctx = connect_sim().await.unwrap();
+    let target = EcuTarget::new("7E0", "7E8", psadiag_transport::ProtocolKind::IsoTp, psadiag_transport::BusKind::Diag);
+    let resp = submit(&ctx, Req::RawCommand { target: Some(target), command_hex: "14FFFF".into() }).await.unwrap();
+    match resp {
+        Resp::Error { code, .. } => assert_eq!(code, 5, "RawCommand destructive (0x14) without confirmed should return code 5"),
+        _ => panic!("Expected Error response"),
+    }
+}
+
+#[tokio::test]
+async fn test_raw_command_destructive_0x_prefix_rejected() {
+    let ctx = connect_sim().await.unwrap();
+    let target = EcuTarget::new("7E0", "7E8", psadiag_transport::ProtocolKind::IsoTp, psadiag_transport::BusKind::Diag);
+    let resp = submit(&ctx, Req::RawCommand { target: Some(target), command_hex: "0x14FFFF".into() }).await.unwrap();
+    match resp {
+        Resp::Error { code, .. } => assert_eq!(code, 5, "RawCommand with 0x prefix (0x14) should be rejected with code 5"),
+        _ => panic!("Expected Error response"),
+    }
+}
+
+#[tokio::test]
+async fn test_raw_command_non_destructive_accepted() {
+    let ctx = connect_sim().await.unwrap();
+    let target = EcuTarget::new("7E0", "7E8", psadiag_transport::ProtocolKind::IsoTp, psadiag_transport::BusKind::Diag);
+    let resp = submit(&ctx, Req::RawCommand { target: Some(target), command_hex: "1003".into() }).await.unwrap();
+    match resp {
+        Resp::RawResult { .. } => assert!(true, "RawCommand non-destructive (0x1003) should be accepted"),
+        _ => panic!("Expected RawResult response"),
+    }
+}

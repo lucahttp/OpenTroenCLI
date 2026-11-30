@@ -1,0 +1,20 @@
+[package]
+name = "psadiag-proto"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+description = "Pure Rust PSA diagnostic protocol layer: ISO-TP, UDS/KWP, Seed/Key, PIN, CRC16-X25, DTC, SREC, VIN/OPR, DBZ"
+repository = "https://github.com/CITROEN/psadiag"
+categories = ["embedded", "hardware-support", "parser-implementations", "cryptography"]
+keywords = ["psa", "diagnostic", "lexia3", "diagbox", "uds", "kwp", "seedkey", "iso-tp", "crc16", "srec", "dtc", "vin", "opr"]
+
+[dependencies]
+serde = { workspace = true }
+thiserror = { workspace = true }
+chrono = { workspace = true }
+
+[dev-dependencies]
+hex-literal = { workspace = true }
+
+[lib]
+name = "psadiag_proto"

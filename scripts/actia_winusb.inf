@@ -1,0 +1,41 @@
+; INF de enlace WinUSB para la caja ACTIA Lexia3 / PP2000 / XS Evolution.
+;
+; WinUSB.sys viene firmado por Microsoft en el inbox de Windows. Este INF es una
+; "external INF" que incluye las secciones de winusb.inf mediante Include/Needs,
+; por lo que el binario que se carga es el de Microsoft (firmado y valido) y no
+; hace falta el driver VCommUSB.sys de 2006 (que nunca fue firmado).
+;
+; Esta es la via que permite hablar con la caja por USB NATIVO (nusb -> WinUSB)
+; en vez de por los puertos COM virtuales del driver VCommUSB.
+;
+; Hardware ID: USB\VID_103A&PID_F008 (USB Com Board Evolution Driver)
+
+[Version]
+Signature="$Windows NT$"
+Class=USBDevice
+ClassGuid={88BAE032-5A81-49F0-BC3D-A4FF138216D6}
+Provider=%MsWindows%
+DriverVer=01/01/2026,1.0.0.0
+CatalogFile=actia_winusb.cat
+
+[Manufacturer]
+%MsWindows%=Standard,NTamd64
+
+[Standard.NTamd64]
+%USB.DeviceDesc%=USB_Install, USB\VID_103A&PID_F008
+
+[USB_Install]
+Include=winusb.inf
+Needs=WINUSB.NT
+
+[USB_Install.HW]
+Include=winusb.inf
+Needs=WINUSB.NT.HW
+
+[USB_Install.Services]
+Include=winusb.inf
+Needs=WINUSB.NT.Services
+
+[Strings]
+MsWindows="Microsoft"
+USB.DeviceDesc="ACTIA PPi Evolution (WinUSB)"

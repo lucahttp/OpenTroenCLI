@@ -1,0 +1,19 @@
+[package]
+name = "psadiag-i18n"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+description = "Fluent-compatible i18n catalog loader for psadiag (en/es/fr)"
+repository = "https://github.com/example/psadiag"
+categories = ["localization", "i18n"]
+keywords = ["fluent", "i18n", "localization", "psa", "diagnostic"]
+
+[dependencies]
+serde = { workspace = true }
+
+[dev-dependencies]
+# No heavy runtime deps for tests - we implement our own lightweight parser
+
+[lib]
+name = "psadiag_i18n"
+path = "src/lib.rs"

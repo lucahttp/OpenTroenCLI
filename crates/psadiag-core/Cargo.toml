@@ -1,0 +1,19 @@
+[package]
+name = "psadiag-core"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+description = "Core Lexia3/Diagbox diagnostic workflows and ytm-rs-compatible async backend"
+
+[dependencies]
+psadiag-proto = { path = "../psadiag-proto" }
+psadiag-db = { path = "../psadiag-db" }
+psadiag-transport = { path = "../psadiag-transport" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+crossbeam-channel = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "sync", "time"] }
+
+[lib]
+name = "psadiag_core"

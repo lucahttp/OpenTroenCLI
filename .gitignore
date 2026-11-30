@@ -1,0 +1,53 @@
+# --- Build artifacts ---
+/target/
+**/target/
+Cargo.lock.bak
+
+# --- Datos no distribuibles (ver THIRD_PARTY_NOTICES.md) ---
+# Datos de diagnóstico con origen en software OEM/comercial.
+# No se suben al repo: cópialos localmente desde tu propia fuente
+# (por ejemplo un checkout de PyPSADiag) para ejecutar tests y simulador.
+/assets/data/
+/assets/json/
+/assets/simu/
+
+# --- Material de driver/certificados de terceros ---
+# Certificados y catálogos de firma: no son de nuestra autoría.
+*.cer
+*.cat
+*.cdf
+scripts/cert_export.txt
+scripts/add_cert_root.bat
+scripts/add_trusted.bat
+scripts/dumpcert.bat
+scripts/export_cert*.bat
+scripts/find_inf2cat.bat
+scripts/makecat.bat
+scripts/signcat.bat
+scripts/verifycat*.bat
+scripts/verifycert.bat
+scripts/install_actia_driver.ps1
+
+# Iteraciones locales del instalador de driver (referencian driver OEM extraído)
+/install_driver*.ps1
+
+# --- Scratch / temporales ---
+/test_req.json
+*.bak
+*.tmp
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+.venv/
+venv/
+
+# --- Editores / SO ---
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store

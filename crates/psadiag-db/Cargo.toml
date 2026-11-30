@@ -1,0 +1,21 @@
+[package]
+name = "psadiag-db"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+description = "PSA diagnostic asset loader, 53 ECU JSON profiles, zone encoder/decoder, CSV/JSON I/O, built-in catalogs"
+repository = "https://github.com/CITROEN/psadiag"
+categories = ["embedded", "hardware-support", "parser-implementations"]
+keywords = ["psa", "diagnostic", "lexia3", "diagbox", "ecu", "zone", "dtc"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+csv = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lib]
+name = "psadiag_db"
