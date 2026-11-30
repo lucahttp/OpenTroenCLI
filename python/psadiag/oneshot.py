@@ -54,7 +54,7 @@ def find_binary(explicit: Optional[str] = None) -> Path:
 
     raise BinaryNotFoundError(
         "psadiag binary not found. "
-        "Build it with: cargo build --manifest-path D:\\CITROEN\\psadiag\\Cargo.toml "
+        "Build it with: cargo build (from the repository root) "
         "or set PSADIAG_BIN environment variable."
     )
 

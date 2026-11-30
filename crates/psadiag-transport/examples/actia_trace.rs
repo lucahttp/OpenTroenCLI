@@ -9,8 +9,7 @@
 //! Usage:
 //!
 //! ```text
-//! cargo run --manifest-path D:\CITROEN\psadiag\Cargo.toml \
-//!     -p psadiag-transport --example actia_trace -- [mode]
+//! cargo run -p psadiag-transport --example actia_trace -- [mode]
 //! ```
 //!
 //! Modes:
@@ -20,7 +19,7 @@
 //! * `read`: 3 s of read without writing anything.
 //! * `poll`: only the poll frame of step 2 and 3 s of read.
 //! * `clear`: same as `tx` but the bulk endpoints are reset first
-//!   (`clear_halt`, see docs/06 §4.3.1).
+//!   (`clear_halt`; wire protocol notes in `docs/PROTOCOL.md`).
 //!
 //! Every mode is meant to be run in its own process: a cancelled transfer
 //! leaves the endpoint in a state where the following writes are rejected.

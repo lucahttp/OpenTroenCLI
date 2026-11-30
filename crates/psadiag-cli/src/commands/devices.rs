@@ -71,7 +71,7 @@ pub async fn run(ctx: &mut AppContext, json: bool) -> Result<i32> {
                 }
                 if has_actia_usb_without_driver {
                     println!();
-                    print_info("Hint: The ACTIA USB adapter is connected but its driver is missing. Install 'VCommUSB.sys' (ACTIAUSB.inf) with administrator rights, then run 'psadiag actia-probe' again.");
+                    print_info("Hint: The ACTIA USB adapter is connected but no driver is bound. Install the bundled WinUSB INF with administrator rights: 'pnputil /add-driver scripts\\actia_winusb.inf /install', then run 'psadiag actia-probe' again.");
                 }
             }
 

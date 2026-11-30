@@ -280,9 +280,12 @@ python -m pytest .\python\tests -q
 > fuente que poseas.
 
 Los tests de **corpus real** están marcados `#[ignore]` (el corpus no viaja en el repo):
-para ejecutarlos hay que pedirlos explícitamente:
+para ejecutarlos hay que pedirlos explícitamente y apuntar a tu propio corpus con
+variables de entorno:
 
 ```powershell
+$env:PSADIAG_CORPUS_DIR = "C:\ruta\a\tu\corpus\dico"   # THESAUFR.DBZ, dicoAFR.zcl
+$env:PSADIAG_ZCL_DIR    = "C:\ruta\a\tu\corpus\zcl"    # 99 .zcl
 cargo test -p psadiag-proto -- --ignored
 ```
 

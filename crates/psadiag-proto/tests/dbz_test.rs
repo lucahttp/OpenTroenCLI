@@ -63,9 +63,13 @@ fn test_dbz_offset_out_of_bounds() {
 #[test]
 #[ignore]
 fn test_dbz_real_file() {
-    let path = Path::new(r"D:\CITROEN\Lexia3 PP2000\PP2000_09B\outilrep\dico\THESAUFR.DBZ");
+    let dir = std::env::var("PSADIAG_CORPUS_DIR").unwrap_or_default();
+    if dir.is_empty() {
+        return;
+    }
+    let path = Path::new(&dir).join("THESAUFR.DBZ");
     if path.exists() {
-        let dbz = DbzFile::open(path).unwrap();
+        let dbz = DbzFile::open(&path).unwrap();
         assert_eq!(dbz.len(), 150282);
     }
 }
@@ -159,9 +163,13 @@ fn test_zcl_offset_out_of_bounds() {
 #[test]
 #[ignore]
 fn test_zcl_real_file() {
-    let path = Path::new(r"D:\CITROEN\Lexia3 PP2000\PP2000_09B\outilrep\dico\dicoAFR.zcl");
+    let dir = std::env::var("PSADIAG_CORPUS_DIR").unwrap_or_default();
+    if dir.is_empty() {
+        return;
+    }
+    let path = Path::new(&dir).join("dicoAFR.zcl");
     if path.exists() {
-        let zcl = ZclFile::open(path).unwrap();
+        let zcl = ZclFile::open(&path).unwrap();
         assert_eq!(zcl.len(), 108739);
     }
 }

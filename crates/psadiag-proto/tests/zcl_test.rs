@@ -11,11 +11,6 @@ fn get_corpus_dir() -> Option<std::path::PathBuf> {
         }
     }
 
-    let fallback = Path::new(r"D:\CITROEN\_scratch\db702\APP\LEXIA\DICO\citroen");
-    if fallback.exists() && fallback.is_dir() {
-        return Some(fallback.to_path_buf());
-    }
-
     None
 }
 
